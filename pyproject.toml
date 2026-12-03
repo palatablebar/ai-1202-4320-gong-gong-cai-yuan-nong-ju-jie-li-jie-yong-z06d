@@ -1,0 +1,10 @@
+[project]
+name = "toolturn"
+version = "0.1.0"
+description = "公共菜园农具接力借用"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

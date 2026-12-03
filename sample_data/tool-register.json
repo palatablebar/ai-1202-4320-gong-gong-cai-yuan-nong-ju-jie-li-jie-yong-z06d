@@ -1,0 +1,364 @@
+{
+  "after": [
+    {
+      "at": 1796176830,
+      "data": {
+        "closes": 1796178500,
+        "opens": 1796176800,
+        "request": "other-gardener"
+      },
+      "event": "service-change",
+      "kind": "reservation",
+      "revision": 1,
+      "target": "desk-a"
+    }
+  ],
+  "aliases": [
+    {
+      "priority": 5,
+      "target": "菜园 工具",
+      "term": "菜园小锄"
+    }
+  ],
+  "aliases_next": [
+    {
+      "priority": 7,
+      "target": "菜园 工具 复核",
+      "term": "菜园小锄"
+    }
+  ],
+  "at": 1796176800,
+  "before": [],
+  "delta": {
+    "batch": "approved-correction",
+    "rows": [
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "菜园工具短柄除草锄在北区交接，轮值员须等清土后登记下一个借用人。",
+        "closes": 1796205600,
+        "fields": {
+          "capacity": 1,
+          "cleaning_min": 12,
+          "handoff": "north",
+          "material": "soil",
+          "minutes": 180,
+          "tool_type": "hoe",
+          "waiting_since": 1796175900
+        },
+        "group": "north",
+        "key": "desk-a",
+        "label": "短柄除草锄复核",
+        "market": "garden",
+        "opens": 1796173200,
+        "revision": 2,
+        "tags": [
+          "菜园",
+          "工具",
+          "复核"
+        ]
+      },
+      {
+        "key": "archived-proof",
+        "revision": 2,
+        "withdraw": true
+      }
+    ]
+  },
+  "expect": {
+    "baseline": "HANDOFF_FITS"
+  },
+  "feed": {
+    "batch": "initial-shipment",
+    "rows": [
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "菜园工具短柄除草锄在北区交接，轮值员须等清土后登记下一个借用人。",
+        "closes": 1796205600,
+        "fields": {
+          "capacity": 1,
+          "cleaning_min": 12,
+          "handoff": "north",
+          "material": "soil",
+          "minutes": 180,
+          "tool_type": "hoe",
+          "waiting_since": 1796175900
+        },
+        "group": "north",
+        "key": "desk-a",
+        "label": "短柄除草锄",
+        "market": "garden",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "菜园",
+          "工具"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "菜园工具松土耙从南篱笆旁领取，归还时刷掉齿间泥土。",
+        "closes": 1796205600,
+        "fields": {
+          "capacity": 1,
+          "cleaning_min": 14,
+          "handoff": "south",
+          "material": "soil",
+          "minutes": 150,
+          "tool_type": "rake",
+          "waiting_since": 1796176500
+        },
+        "group": "south",
+        "key": "desk-b",
+        "label": "细齿松土耙",
+        "market": "garden",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "菜园",
+          "工具"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "菜园工具短柄除草锄在北区交接，轮值员须等清土后登记下一个借用人。",
+        "closes": 1796205600,
+        "fields": {
+          "capacity": 1,
+          "cleaning_min": 12,
+          "handoff": "north",
+          "material": "soil",
+          "minutes": 180,
+          "tool_type": "hoe",
+          "waiting_since": 1796175900
+        },
+        "group": "scheduled",
+        "key": "early-proof",
+        "label": "短柄除草锄待生效",
+        "market": "garden",
+        "opens": 1796188800,
+        "revision": 1,
+        "tags": [
+          "菜园",
+          "工具"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "菜园工具松土耙从南篱笆旁领取，归还时刷掉齿间泥土。",
+        "closes": 1796176740,
+        "fields": {
+          "capacity": 1,
+          "cleaning_min": 14,
+          "handoff": "south",
+          "material": "soil",
+          "minutes": 150,
+          "tool_type": "rake",
+          "waiting_since": 1796176500
+        },
+        "group": "archived",
+        "key": "archived-proof",
+        "label": "细齿松土耙旧档",
+        "market": "garden",
+        "opens": 1796167800,
+        "revision": 1,
+        "tags": [
+          "菜园",
+          "工具"
+        ]
+      },
+      {
+        "audience": [
+          "reviewer"
+        ],
+        "body": "菜园工具短柄除草锄在北区交接，轮值员须等清土后登记下一个借用人。",
+        "closes": 1796205600,
+        "fields": {
+          "capacity": 1,
+          "cleaning_min": 12,
+          "handoff": "north",
+          "material": "soil",
+          "minutes": 180,
+          "tool_type": "hoe",
+          "waiting_since": 1796175900
+        },
+        "group": "review",
+        "key": "restricted-proof",
+        "label": "复核留存件",
+        "market": "garden",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "菜园",
+          "工具"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "文号互查与回执底稿",
+        "closes": 1796205600,
+        "fields": {
+          "capacity": 1,
+          "cleaning_min": 14,
+          "handoff": "south",
+          "material": "soil",
+          "minutes": 150,
+          "tool_type": "rake",
+          "waiting_since": 1796176500
+        },
+        "group": "records",
+        "key": "work-notice",
+        "label": "归档索引移交登记",
+        "market": "garden",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "register-bridge"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "菜园工具短柄除草锄在北区交接，轮值员须等清土后登记下一个借用人。",
+        "closes": 1796205600,
+        "fields": {
+          "capacity": 1,
+          "cleaning_min": 12,
+          "handoff": "north",
+          "material": "soil",
+          "minutes": 180,
+          "tool_type": "hoe",
+          "waiting_since": 1796175900
+        },
+        "group": "north",
+        "key": "invalid-fields",
+        "label": "",
+        "market": "garden",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "菜园",
+          "工具"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "菜园工具短柄除草锄在北区交接，轮值员须等清土后登记下一个借用人。",
+        "closes": 1796205600,
+        "fields": {
+          "capacity": 1,
+          "cleaning_min": 12,
+          "handoff": "north",
+          "material": "soil",
+          "minutes": 180,
+          "tool_type": "hoe",
+          "waiting_since": 1796175900
+        },
+        "group": "north",
+        "key": "branch-external",
+        "label": "短柄除草锄",
+        "market": "other-branch",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "菜园",
+          "工具"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "菜园工具短柄除草锄在北区交接，轮值员须等清土后登记下一个借用人。",
+        "closes": 1796205600,
+        "fields": {
+          "capacity": 1,
+          "cleaning_min": 12,
+          "handoff": "north",
+          "material": "soil",
+          "minutes": 180,
+          "tool_type": "hoe",
+          "waiting_since": 1796175900
+        },
+        "group": "north",
+        "key": "contested-source",
+        "label": "短柄除草锄",
+        "market": "garden",
+        "opens": 1796173200,
+        "revision": 5,
+        "tags": [
+          "菜园",
+          "工具"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "菜园工具短柄除草锄在北区交接，轮值员须等清土后登记下一个借用人。",
+        "closes": 1796205600,
+        "fields": {
+          "capacity": 1,
+          "cleaning_min": 12,
+          "handoff": "north",
+          "material": "soil",
+          "minutes": 180,
+          "tool_type": "hoe",
+          "waiting_since": 1796175900
+        },
+        "group": "north",
+        "key": "contested-source",
+        "label": "冲突来源",
+        "market": "garden",
+        "opens": 1796173200,
+        "revision": 5,
+        "tags": [
+          "菜园",
+          "工具"
+        ]
+      }
+    ]
+  },
+  "normal": {
+    "at": 1796176800,
+    "facts": {
+      "borrower": "gardener-a",
+      "end": 1796181300,
+      "material": "soil",
+      "start": 1796177100,
+      "station": "north",
+      "tool_types": [
+        "hoe",
+        "rake"
+      ],
+      "walk_penalty": 15
+    },
+    "limit": 6,
+    "query": "借 菜园小锄",
+    "request": "replay-normal"
+  }
+}

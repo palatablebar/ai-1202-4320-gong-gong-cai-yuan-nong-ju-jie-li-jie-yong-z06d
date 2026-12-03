@@ -1,0 +1,35 @@
+{
+  "fields": {
+    "capacity": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "cleaning_min": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "handoff": {
+      "kind": "text"
+    },
+    "material": {
+      "kind": "text"
+    },
+    "minutes": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "tool_type": {
+      "kind": "text"
+    },
+    "waiting_since": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    }
+  },
+  "market": "garden",
+  "title": "公共菜园农具接力借用"
+}
