@@ -22,6 +22,7 @@ class Disposition:
             self.bag.update(item.hit.overlap)
             self.visits.append({'rank':position,'key':entity['key'],'label':entity['label'],
                                 'details':dict(item.details),'revision':entity['revision'],
+                                'edition':item.hit.edition,
                                 'group':entity['group'],'reason':item.reason,'score':round(item.value,6),
                                 'sources':list(item.hit.routes),'matched':list(item.hit.overlap),'until':entity['closes']})
 

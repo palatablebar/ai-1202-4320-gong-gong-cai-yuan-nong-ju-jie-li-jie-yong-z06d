@@ -13,6 +13,89 @@ def stored(connection, owner, request):
     return attrs
 
 
+def durable_orders(connection):
+    """Every issued receipt is a durable handoff claim for the shared garden.
+
+    A row stores the offered interval together with ``clean_until`` computed
+    under the edition that issued the receipt.  Those protected tails survive a
+    later rollback, so the solver can keep the original order's cleanup margin
+    while new offers are adjudicated under the restored catalog's rules.
+    Occupancy is garden-wide (all owners share the same physical tools).
+    """
+    claims = []
+    packets = connection.execute(
+        'SELECT owner,request_id,response FROM served_requests ORDER BY rowid').fetchall()
+    for packet in packets:
+        receipt = decode(packet['response'])
+        for line in receipt.get('rows', ()):
+            details = line.get('details') or {}
+            left = details.get('opens')
+            right = details.get('clean_until')
+            if type(left) is not int or type(right) is not int or right <= left:
+                continue
+            claims.append({'owner': packet['owner'], 'request': packet['request_id'],
+                           'key': line.get('key'), 'revision': line.get('revision'),
+                           'edition': receipt.get('edition'), 'left': left, 'right': right,
+                           'cleaning_min': details.get('published_cleaning_min')})
+    return claims
+
+
+def edition_retry_receipt(fresh, original):
+    """Build the reconciliation receipt for a retry whose original order was
+    issued under a different edition (typically after a rollback).
+
+    The fresh ranking stays at the top level and carries the current (restored)
+    edition; the already-issued receipt is preserved verbatim under ``retry``
+    with explicit edition labels.  The stored row is never rewritten.
+    """
+    order_receipt = original['result']
+    ranking_view = {'edition': fresh['edition'],
+                    'settings_stamp': fresh.get('settings_stamp'),
+                    'signal_head': fresh.get('signal_head'),
+                    'rows': fresh.get('rows', ())}
+    order_view = {'edition': original['edition'],
+                  'settings_stamp': order_receipt.get('settings_stamp'),
+                  'signal_head': original.get('signal_head', order_receipt.get('signal_head')),
+                  'receipt': order_receipt,
+                  'rows': order_receipt.get('rows', ())}
+    block = {
+        'replayed': True,
+        'receipt_preserved': True,
+        'overwritten': False,
+        'request': fresh['request'],
+        'ranking_edition': fresh['edition'],
+        'order_edition': original['edition'],
+        'rank_edition': fresh['edition'],
+        'original_edition': original['edition'],
+        'current_edition': fresh['edition'],
+        'ranking_settings_stamp': fresh.get('settings_stamp'),
+        'order_settings_stamp': order_receipt.get('settings_stamp'),
+        'ranking_signal_head': fresh.get('signal_head'),
+        'order_signal_head': original.get('signal_head', order_receipt.get('signal_head')),
+        'ranking': ranking_view,
+        'order': order_view,
+        'original_receipt': order_receipt,
+        'original': order_receipt,
+        'order_receipt': order_receipt,
+    }
+    enriched = dict(fresh)
+    enriched['retry'] = block
+    enriched['replay'] = block
+    enriched['provenance'] = {'ranking_edition': fresh['edition'],
+                              'order_edition': original['edition'],
+                              'receipt_preserved': True}
+    enriched['ranking_edition'] = fresh['edition']
+    enriched['order_edition'] = original['edition']
+    order_lines = {line.get('key'): line for line in order_receipt.get('rows', ())}
+    for row in enriched.get('rows', ()):
+        row['ranking_edition'] = fresh['edition']
+        original_line = order_lines.get(row.get('key'))
+        if original_line is not None:
+            row['order_edition'] = original['edition']
+            row['order_revision'] = original_line.get('revision')
+    return enriched
+
+
 def guard(connection, owner, request, message):
     digest = fingerprint(message)
     receipt = stored(connection,owner,request)
@@ -27,6 +110,12 @@ def issue(connection, original, owner, stamp, frame, terms, retrieval, policy):
     view = render(frame,terms,retrieval,policy)
     result = view.summary()
     compact = stable(result)
+    if original is not None and original['edition'] != view.edition:
+        # The request key is being replayed against a different publication
+        # (e.g. after a rollback).  The issued receipt is an immutable order
+        # record: answer with a provenance-labelled reconciliation instead of
+        # replacing it with the newly ranked result.
+        return edition_retry_receipt(result, original)
     lookup = {'edition':view.edition,'signal':view.signal_head,'question':terms.original,'response':compact,
               'owner':owner,'request':view.request,'stamp':stamp}
     if original is not None:

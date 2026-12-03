@@ -53,6 +53,18 @@
 
 来源行具有 `key`、`revision`、`label`、`body`、`market`、`group`、`opens`、`closes`、`audience`、`tags` 和领域专用的 `fields`。词典条目包括 `term`、`target`、`locale`、`from`、`until` 与 `priority`。增量撤单只提交 `key`、`revision` 和 `withdraw: true`。时间窗口采用左闭右开。
 
+## 回滚后的接力复查与原单号重试
+
+`rollback` 生成新的版号并把清单内容恢复到 `target` 旧版；持续撤回标记与缩小后的授权范围跨回滚保留。回滚后再调用 `POST /api/pair-borrow` 复查可借时段时：
+
+- 新报价一律按**当前发布版**（回滚后的版号，内容来自目标旧版）的 `cleaning_min` 裁决清理时长，行内 `edition` 为本次排位所用版号、`details.listing_revision` 为恢复后的对象修订号。
+- 此前在新版下**已签发的回执即持久借单**：其每一行的 `details.opens` 至 `details.clean_until`（含签发版的清理尾巴）作为全园共享的交接占用，继续参与后续裁决的容量扫描。新报价必须避让这段保护区间；因此同一把锄头两版清理时长不同时，既不会照搬新版多留而挤掉后续单，也不会按旧版短清理压到新版借单的清理结束之前。占用按物理农具全局生效，与调用身份无关；当前请求自身名下的原单不重复遮挡自己的排位。
+- 用**原请求键**重试且该键已发回执的版号与当前版不同（典型即回滚后）时，服务不重写 `served_requests` 中的已发回执，而是返回对账回执：顶层仍是当前版重新排位的结果；`retry`（及同义的 `replay`）块给出 `ranking_edition`（本次排位用版）、`order_edition`（原单签发用版）、`receipt_preserved: true`、`overwritten: false` 与逐字保留的 `original_receipt`；顶层另附 `ranking_edition`、`order_edition`、`provenance`，重试各行带 `ranking_edition` 以及能对应上原单时的 `order_edition`、`order_revision`。
+- 同一版号内的同键重试保持既有幂等/授权刷新语义；请求键相同但输入摘要不同仍返回 `REQUEST_ID_CONFLICT`。
+- 仍处 `block`（报修停借）状态的农具，其停用事件跨对象修订与回滚继续生效，回滚后仍在可见性检验处被剔除，不进入倒排集合、多路召回与排位；`GET /api/state` 的 `traffic` 只汇总实际落账的回执，重试留痕不新增回执计数。
+
+`python3 -m toolturn demo` 的输出在四个既有阶段之外额外给出 `rollback_turnover`，用独立临时台账完整重放「旧版 12 分钟 → 新版 30 分钟借单 → 报修 block → 回滚 → 新单号复查避让 → 原单号重试双版标注且回执不覆盖」。
+
 ## 检索与响应
 
 本服务使用 `按字段加权的 BM25F` 文本检索和 `anchor` 辅助路径。每路先确定名次，再加总 `1 / (28 + rank)`。无权限和已停用记录不进入倒排集合。授权变动以当前时间和请求时间中较晚的时间核验，特征观测仍读取请求时点。每个返回结果附业务判定理由、来源和对象修订号。`metrics.considered` 等于 `eligible + withheld`，`rendered` 受结果数量上限约束。

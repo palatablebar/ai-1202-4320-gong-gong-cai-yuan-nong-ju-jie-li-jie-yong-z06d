@@ -15,12 +15,12 @@ class ServiceResult:
     review: dict
 
 
-def decide(retrieval, live, frame, intent):
+def decide(retrieval, live, frame, intent, orders=()):
     if retrieval.edition != live.edition or intent.stamp != retrieval.stamp:
         raise Problem('POLICY_VERSION_CHANGED', status=409)
     requirements = BorrowerIntake.read(intent.facts)
     verify_need(requirements)
-    evaluated = evaluate(retrieval.hits, requirements, frame, live.states, intent)
+    evaluated = evaluate(retrieval.hits, requirements, frame, live.states, intent, orders)
     evaluated = tuple(evaluated)
     expected = {hit.row['key'] for hit in retrieval.hits}
     seen = {entry.hit.row['key'] for entry in evaluated}

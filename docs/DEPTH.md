@@ -28,5 +28,6 @@
 | TRAP-50 | 两条召回路径分数级差过大 | 采用秩融合，缩放后排序一致 | `src/toolturn/lending_queue/postings.py` | `tests/test_recall.py::TestRecall::test_rank_fusion_is_invariant_under_channel_scaling` |
 | TRAP-53 | 同批次其余请求有不同长度 | 按请求独立构造和裁决候选 | `src/toolturn/handoff_plan/service.py` | `tests/test_receipt.py::TestReceipt::test_mixed_batch_matches_single_request` |
 | TRAP-54 | 词典更新时旧检索条目被复用 | 联动更新各阶段版本与输入指纹 | `src/toolturn/rotation_editions/service.py` | `tests/test_receipt.py::TestReceipt::test_revision_invalidates_every_stage_and_returns_from_new_process` |
+| ROLLBACK-TURN | 回滚旧版后两版清理时长不一致；新版已发借单仍占交接；原单号重试须标明排位版与原单版且不覆盖回执；报修停借农具回滚后仍撤下 | 已发回执作为全园持久占用（保留签发版清理尾）；跨版同键重试返回双版标注对账回执且不改台账；block 跨修订/回滚持续屏蔽 | `src/toolturn/handoff_plan/service.py`、`src/toolturn/handoff_solver/solver_rules.py`、`src/toolturn/rollback_turnover.py` | `tests/test_rollback_turnover.py` |
 
 变动的完整示例在 `sample_data/tool-register.json`。依次执行登记、发布、正常查询、线上事件、退化查询、增量发布及回滚，由 `demo` 在独立台账重放。

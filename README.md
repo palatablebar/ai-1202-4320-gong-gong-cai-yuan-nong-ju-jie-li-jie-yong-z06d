@@ -11,7 +11,7 @@ PYTHONPATH=src python3 -m toolturn demo
 python3 -m unittest
 ```
 
-`demo` 使用临时台账，输出 `normal`、`degraded`、`updated` 与 `restored` 四个阶段。`initial_import.quarantine` 给出异常行号。`versions` 对应本次使用的词典、索引和业务裁决版号。`business_result` 是社区菜园轮值管理员需要读取的结果。
+`demo` 使用临时台账，输出 `normal`、`degraded`、`updated` 与 `restored` 四个阶段，并额外输出 `rollback_turnover`：同一把锄头两版清理时长不一致时，新版已发借单回滚后仍占住交接时段，原单号重试回执标明排位版与原单版且不覆盖已发回执，报修停借农具回滚后仍撤出倒排与排位。`initial_import.quarantine` 给出异常行号。`versions` 对应本次使用的词典、索引和业务裁决版号。`business_result` 是社区菜园轮值管理员需要读取的结果。
 
 ## 常用命令
 

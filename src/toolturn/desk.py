@@ -61,7 +61,8 @@ class Desk:
                 requested = language.prepare(scenario,edition,thread)
                 market = signals.snapshot(journal,edition,scenario.at)
                 listing = finder.retrieve(requested,edition,scenario,market)
-                vetted = review.decide(listing,market,scenario,requested)
+                orders = results.durable_orders(journal)
+                vetted = review.decide(listing,market,scenario,requested,orders)
                 response.append(results.issue(journal,original,role_key,mark,scenario,requested,listing,vetted))
             return {'edition':edition.number,'decisions':response}
 

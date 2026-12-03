@@ -2,12 +2,16 @@ from .contracts import allow, refuse
 from ..primitives import Problem
 
 
-def earliest(tool, booking, existing, target):
+def earliest(tool, booking, existing, target, claims=()):
     cleaning = tool['cleaning_min']*60
     start = max(booking.start, target['opens'])
     duration = booking.end-booking.start
     periods = sorted((event['opens']-cleaning, event['closes']+cleaning) for event in existing
                      if event['request'] != booking.borrower)
+    # Durable claims issued by earlier receipts already carry the protected
+    # interval computed with the edition that issued the order; rollback must
+    # not shrink that tail to the older catalog's cleaning duration.
+    periods.extend((claim['left'], claim['right']) for claim in claims)
     if tool['capacity'] < 1:
         return None
     while start+duration+cleaning <= target['closes']:
@@ -30,7 +34,7 @@ def earliest(tool, booking, existing, target):
     return None
 
 
-def evaluate(hits, booking, frame, states, intent):
+def evaluate(hits, booking, frame, states, intent, orders=()):
     if booking.start < frame.at or booking.end <= booking.start:
         raise Problem('BORROWING_WINDOW_INVALID')
     offers, excluded = [], []
@@ -44,7 +48,19 @@ def evaluate(hits, booking, frame, states, intent):
             excluded.append(refuse(hit, 'TOOL_TURN_NOT_READY'))
             continue
         signal = states.get(row['key'])
-        available = earliest(implement, booking, signal.reservations if signal else (), row)
+        owner_key = ':'.join((frame.actor.market, frame.actor.role, frame.actor.name))
+
+        def is_self_claim(claim):
+            if claim.get('request') != frame.request:
+                return False
+            # The current caller's own issued receipt is the order being
+            # re-ranked; another identity sharing the request id still occupies
+            # the physical tool and must keep blocking.
+            return claim.get('owner') is None or claim.get('owner') == owner_key
+
+        claims = [claim for claim in orders
+                  if claim.get('key') == row['key'] and not is_self_claim(claim)]
+        available = earliest(implement, booking, signal.reservations if signal else (), row, claims)
         if available is None:
             excluded.append(refuse(hit, 'CLEANING_HANDOFF_OCCUPIED'))
             continue

@@ -10,6 +10,7 @@ from .domain import COMMAND, TITLE
 from .http_api import server
 from .primitives import Problem, decode, record
 from .domain import replay, sample_document
+from .rollback_turnover import walkthrough as rollback_turnover
 
 
 def input_command(routes, verb, operation, *, role=False):
@@ -48,7 +49,9 @@ def perform(args):
     binding = args.action
     if binding=='demo':
         with TemporaryDirectory(prefix='sample-desk-') as folder:
-            return replay(Desk(Path(folder)/'walkthrough.sqlite3'))
+            report = replay(Desk(Path(folder)/'walkthrough.sqlite3'))
+            report['rollback_turnover'] = rollback_turnover(Desk(Path(folder)/'turnover.sqlite3'))
+            return report
     active = Desk(args.db)
     if binding=='serve':
         return server(active,args.bind,args.port)
